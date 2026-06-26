@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodePad — Practice Editor</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+
+      <!-- ══════════════ TOOLBAR ══════════════ -->
+      <header id="toolbar">
+        <span class="logo">Code<span>Pad</span></span>
+
+        <div class="tb-sep"></div>
+
+        <!-- Language selector -->
+        <select id="lang-select" title="Choose language">
+          <option value="js">JavaScript</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS Preview</option>
+          <option value="json">JSON Validate</option>
+        </select>
+
+        <!-- Action buttons -->
+        <button class="tb-btn primary" id="run-btn">
+          ▶ Run <kbd>Ctrl+↵</kbd>
+        </button>
+        <button class="tb-btn ghost" id="format-btn">
+          ⇥ Format <kbd>Ctrl+Shift+F</kbd>
+        </button>
+        <button class="tb-btn ghost" id="copy-btn">⎘ Copy</button>
+        <button class="tb-btn danger" id="reset-btn">↺ Reset</button>
+
+        <!-- Right-side buttons -->
+        <div class="tb-right">
+          <button class="tb-btn ghost" id="theme-btn">☀ Theme</button>
+          <button class="tb-btn ghost" id="sidebar-toggle">☰ Snippets</button>
+          <button class="tb-btn ghost" id="shortcuts-btn">? Shortcuts</button>
+        </div>
+      </header>
+
+      <!-- ══════════════ MAIN AREA ══════════════ -->
+      <div id="main">
+
+        <!-- ── SIDEBAR ── -->
+        <aside id="sidebar">
+          <div class="sidebar-section">
+            <div class="sidebar-title">Snippets</div>
+            <div id="snippet-list"></div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-title">Editor Settings</div>
+            <div class="setting-row">
+              <label for="font-size-input">Font Size</label>
+              <input
+                type="number"
+                id="font-size-input"
+                value="14"
+                min="10"
+                max="28"
+              />
+            </div>
+            <div class="setting-row">
+              <label for="tab-size-input">Tab Size</label>
+              <select id="tab-size-input">
+                <option value="2">2 spaces</option>
+                <option value="4">4 spaces</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="wrap-toggle">Word Wrap</label>
+              <input type="checkbox" id="wrap-toggle" />
+            </div>
+          </div>
+        </aside>
+
+        <!-- ── EDITOR AREA ── -->
+        <div id="editor-area">
+
+          <!-- TABS -->
+          <div id="tabs">
+            <!-- Tab elements injected by JS -->
+            <button class="tab-add" id="new-tab-btn" title="New tab (Ctrl+T)">+</button>
+          </div>
+
+          <!-- WORK AREA (editor + output) -->
+          <div id="work-area">
+
+            <!-- CODE EDITOR -->
+            <div id="editor-wrap">
+              <div id="line-numbers"></div>
+              <textarea
+                id="code-editor"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="off"
+                autocomplete="off"
+                placeholder="Start coding here…"
+              ></textarea>
+            </div>
+
+            <!-- RESIZE HANDLE -->
+            <div id="resize-handle" title="Drag to resize"></div>
+
+            <!-- OUTPUT PANEL -->
+            <div id="output-panel">
+              <div id="output-header">
+                <span class="output-label">Output</span>
+                <div class="output-actions">
+                  <button id="copy-output-btn" title="Copy output">⎘</button>
+                  <button id="clear-output-btn" title="Clear output">✕ Clear</button>
+                </div>
+              </div>
+              <div id="output"></div>
+            </div>
+
+          </div><!-- /work-area -->
+
+          <!-- STATUS BAR -->
+          <div id="statusbar">
+            <span class="s-item" id="s-lang-badge">● JavaScript</span>
+            <span class="s-sep"></span>
+            <span class="s-item">Ln <span id="s-line">1</span>, Col <span id="s-col">1</span></span>
+            <span class="s-sep"></span>
+            <span class="s-item"><span id="s-chars">0</span> chars</span>
+            <span class="s-sep"></span>
+            <span class="s-item"><span id="s-lines">1</span> lines</span>
+            <span class="s-right s-item" id="s-msg">Ready</span>
+          </div>
+
+        </div><!-- /editor-area -->
+      </div><!-- /main -->
+    </div><!-- /app -->
+
+    <!-- ══════════════ TOAST ══════════════ -->
+    <div id="toast"></div>
+
+    <!-- ══════════════ SHORTCUTS MODAL ══════════════ -->
+    <div id="modal-overlay" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
+      <div id="modal">
+        <h2>⌨ Keyboard Shortcuts</h2>
+        <div class="shortcut-row"><span>Run code</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></div>
+        <div class="shortcut-row"><span>Format code</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></span></div>
+        <div class="shortcut-row"><span>New tab</span><span><kbd>Ctrl</kbd>+<kbd>T</kbd></span></div>
+        <div class="shortcut-row"><span>Close tab</span><span><kbd>Ctrl</kbd>+<kbd>W</kbd></span></div>
+        <div class="shortcut-row"><span>Toggle sidebar</span><span><kbd>Ctrl</kbd>+<kbd>B</kbd></span></div>
+        <div class="shortcut-row"><span>Copy code</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></span></div>
+        <div class="shortcut-row"><span>Toggle comment</span><span><kbd>Ctrl</kbd>+<kbd>/</kbd></span></div>
+        <div class="shortcut-row"><span>Indent line</span><span><kbd>Tab</kbd></span></div>
+        <div class="shortcut-row"><span>Select all</span><span><kbd>Ctrl</kbd>+<kbd>A</kbd></span></div>
+        <div class="shortcut-row"><span>Toggle theme</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></span></div>
+        <button id="modal-close">Close</button>
+      </div>
+    </div>
+
+    <!-- Main Script -->
+    <script src="script.js"></script>
+  </body>
+</html>
